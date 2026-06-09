@@ -22,7 +22,7 @@ const STATUS_STYLES = {
   CANCELLED: { bg: "#FCEBEB", color: "#A32D2D", label: "Cancelled" },
   COMPLETED: { bg: "#E1F5EE", color: "#0F6E56", label: "Completed" },
 };
-
+// eslint-disable-next-line no-unused-vars
 const Badge = ({ status }) => {
   const s = STATUS_STYLES[status] || STATUS_STYLES.PENDING;
   return (

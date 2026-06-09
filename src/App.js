@@ -535,7 +535,7 @@ function Footer() {
 
 
 export default function App() {
-  const [path, setPath] = useState(window.location.pathname);
+const [path] = useState(window.location.pathname);
 
   if (path === "/admin") {
     return <AdminDashboard />;
