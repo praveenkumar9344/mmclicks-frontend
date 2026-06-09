@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import AdminDashboard from "./AdminDashboard";  
 
+const API = process.env.REACT_APP_API_BASE_URL || "http://localhost:8080";
+
 const C = {
   gold: "#C9972F",
   goldLight: "#F0C96E",
@@ -335,7 +337,7 @@ function Contact() {
 function LiveFeedback() {
   const [reviews, setReviews] = useState([]);
   useEffect(() => {
-  fetch((process.env.REACT_APP_API_URL || "http://localhost:8080") + "/api/reviews"
+    fetch(`${API}/api/reviews`)
     .then(res => res.json())
     .then(data => {
       setReviews(data);
@@ -353,8 +355,8 @@ function LiveFeedback() {
 
   try {
 
-    const response = await fetch(
-      "http://localhost:8080/api/reviews",
+   const response = await fetch(
+      `${API}/api/reviews`,
       {
         method: "POST",
         headers: {
