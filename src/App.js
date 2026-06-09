@@ -336,14 +336,15 @@ function Contact() {
 
 function LiveFeedback() {
   const [reviews, setReviews] = useState([]);
+
   useEffect(() => {
     fetch(`${API}/api/reviews`)
-    .then(res => res.json())
-    .then(data => {
-      setReviews(data);
-    })
-    .catch(err => console.error(err));
-}, []);
+      .then(res => res.json())
+      .then(data => {
+        setReviews(data);
+      })
+      .catch(err => console.error(err));
+  }, []);
   const [form, setForm] = useState({ name: "", event: "", rating: 5, text: "" });
   const [submitted, setSubmitted] = useState(false);
 
