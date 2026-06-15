@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import AdminDashboard from "./AdminDashboard";  
-
+import AdminLogin from "./AdminLogin";
 const API = process.env.REACT_APP_API_BASE_URL || "http://localhost:8080";
 
 const C = {
@@ -535,9 +535,15 @@ function Footer() {
 
 
 export default function App() {
-const [path] = useState(window.location.pathname);
+  const [path] = useState(window.location.pathname);
+  const [adminAuthed, setAdminAuthed] = useState(
+    sessionStorage.getItem("mmclicks_admin_auth") === "true"
+  );
 
   if (path === "/admin") {
+    if (!adminAuthed) {
+      return <AdminLogin onLogin={() => setAdminAuthed(true)} />;
+    }
     return <AdminDashboard />;
   }
 
