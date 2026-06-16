@@ -390,7 +390,7 @@ function Contact() {
   const canSubmit = nameOk && phoneOk && emailOk && dateOk;
 
   const handleSend = async () => {
-    // Touch all required fields to show any remaining errors
+    // Touch all required fields to reveal any remaining errors
     setErrors({
       name:      validateName(cform.name),
       phone:     validatePhone(cform.phone),
@@ -398,22 +398,46 @@ function Contact() {
       eventDate: validateDate(cform.eventDate),
     });
     if (!canSubmit) return;
+
+    // Convert DD/MM/YYYY → YYYY-MM-DD (Java LocalDate / @JsonFormat expects ISO)
+    let formattedDate = null;
+    if (cform.eventDate && cform.eventDate.length === 10) {
+      const [dd, mm, yyyy] = cform.eventDate.split("/");
+      formattedDate = `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Send null for empty optional fields so backend doesn't reject empty strings
+    const payload = {
+      name:      cform.name.trim(),
+      phone:     cform.phone.trim(),
+      email:     cform.email.trim()    || null,
+      eventType: cform.eventType       || null,
+      eventDate: formattedDate,
+      location:  cform.location.trim() || null,
+      message:   cform.message.trim()  || null,
+    };
+
+    console.log("Booking payload →", payload);
+
     try {
       const response = await fetch(`${API}/api/bookings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cform),
+        body: JSON.stringify(payload),
       });
+
       if (response.ok) {
         setSent(true);
         setTimeout(() => setSent(false), 4000);
         setCform({ name: "", phone: "", email: "", eventType: "", eventDate: "", location: "", message: "" });
         setErrors({ name: null, phone: null, email: null, eventDate: null });
       } else {
-        alert("Something went wrong. Please try again.");
+        const errText = await response.text();
+        console.error("Backend error response:", errText);
+        alert(`Submission failed (${response.status}). Server said: ${errText || "Unknown error."}`);
       }
     } catch (error) {
-      console.error(error);
+      console.error("Network error:", error);
       alert("Failed to submit enquiry. Check your connection.");
     }
   };
